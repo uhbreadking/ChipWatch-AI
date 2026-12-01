@@ -41,7 +41,7 @@ For relevant disruption headlines, assign one status.
 | **Active** | Reported disruption currently affecting operations |
 | **Announced** | Specific future restriction or action formally announced |
 | **Potential** | Credible developing threat without established operational interruption (see definition below) |
-| **Recovery** | Operations improving after an earlier disruption |
+| **Recovery** | Operations improving, or a restriction partly eased, after an earlier disruption |
 | **Resolved** | Previously reported disruption or restriction has ended |
 | **None** | No relevant disruption event or lifecycle update |
 | **Unclear** | Insufficient information to determine status |
@@ -94,8 +94,33 @@ Policy proposals, opinion pieces, and calls for action are not announcements, ev
 **Rule 6 — Recovery headlines retain their category.**  
 "TSMC resumes fabrication operations after earthquake" → Manufacturing / Recovery.
 
-**Rule 7 — Removed or lifted restrictions are Resolved.**  
-"Government removes restrictions on equipment exports" → Geopolitical / Resolved. Always use Resolved (not Recovery) when a restriction ends; Recovery is reserved for operations improving after a disruption. Record "risk-reducing" in notes.
+## 7. Labeling Dataset
+
+| Column | Filled by | Required? | Purpose |
+|---|---|---|---|
+| headline_id | Script | Yes | Unique headline identifier |
+| title | Script | Yes | Original headline (never edited) |
+| source | Script | Yes | Publisher |
+| published_at | Script | Yes | Publication date |
+| search_company | Script | Yes | Company or query that retrieved the article |
+| sample_source | Script | Yes | `ordinary` or `enriched` (see Section 5) |
+| label | Reviewer | Yes | Primary event category |
+| event_status | Reviewer | Yes | Event lifecycle status |
+| event_group_id | Reviewer | For duplicates | Groups articles describing the same event |
+| notes | Reviewer | For hard cases | Reasoning, secondary categories, Unclear reasons |
+| mentioned_companies | Reviewer | Optional | Companies named in the headline; fill only when evaluating the company matcher |
+
+**Do not look at keyword-rule predictions while creating ground-truth labels.**
+
+**Notes convention:** mark any headline you hesitated on with `HARD`, followed by the rule that decided it and a short reason, for example: `HARD (Rule 14): plant spared, but evacuation and inspections are official actions`. Citing the rule confirms it was checked and shows which rules are used most.
+
+**Technical note:** `None` is a valid status value, but pandas reads the text "None" as a missing value by default. Always read label files with `keep_default_na=False`.
+
+**Rule 7 — Removed, lifted, or eased restrictions are Resolved.**  
+When a government action removes, lifts, or eases a restriction, label the topic (usually Geopolitical) with status Resolved. This includes partial easing ("relaxes," "eases," "loosens," "narrows," or grants exemptions).  
+"Government removes restrictions on equipment exports" → Geopolitical / Resolved.  
+"US relaxes export controls on advanced chips and drones for UAE" → Geopolitical / Resolved.  
+Recovery is reserved for physical operations improving after a disruption (Rule 6), not for policy changes. Record "risk-reducing" in notes, and add "partial easing" when the restriction is only partly removed.
 
 **Rule 8 — Drills and simulations are not disruptions.**  
 "Semiconductor industrial park conducts earthquake drill" → Not a disruption / None.
@@ -182,6 +207,7 @@ Different publications may describe the same event.
 **Notes convention:** mark any headline you hesitated on with `HARD`, followed by the rule that decided it and a short reason, for example: `HARD (Rule 14): plant spared, but evacuation and inspections are official actions`. Citing the rule confirms it was checked and shows which rules are used most.
 
 **Technical note:** `None` is a valid status value, but pandas reads the text "None" as a missing value by default. Always read label files with `keep_default_na=False`.
+
 
 ## 8. Labeling Quality Assurance
 

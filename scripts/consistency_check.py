@@ -9,8 +9,12 @@ CHECK = Path("data/labels/consistency_check.csv")
 
 def make_check_file():
     df = pd.read_csv(LABELS, encoding="utf-8-sig", keep_default_na=False)
-    labeled = df[df["label"].notna() & (df["label"] != "")]
-    sample = labeled.sample(n=min(10, len(labeled)), random_state=7)
+    disruptions = df[~df["label"].isin(["Not a disruption", "Unclear", ""])]
+    ordinary = df[df["label"] == "Not a disruption"]
+    sample = pd.concat([
+        disruptions.sample(n=7, random_state=11),
+        ordinary.sample(n=5, random_state=11),
+    ]).sample(frac=1, random_state=11)
     blank = sample[["headline_id", "title"]].copy()
     blank["label"] = ""
     blank["event_status"] = ""
@@ -23,14 +27,14 @@ def compare():
     redo = pd.read_csv(CHECK, encoding="utf-8-sig", keep_default_na=False)
     merged = redo.merge(original, on="headline_id", suffixes=("_redo", "_original"))
 
-    same_label = (merged["label_redo"] == merged["label_original"]).sum()
-    same_status = (merged["event_status_redo"] == merged["event_status_original"]).sum()
+    same_label = (merged["label_redo"].str.strip() == merged["label_original"].str.strip()).sum()
+    same_status = (merged["event_status_redo"].str.strip() == merged["event_status_original"].str.strip()).sum()
     print(f"Label agreement:  {same_label} of {len(merged)}")
     print(f"Status agreement: {same_status} of {len(merged)}")
 
     differences = merged[
-        (merged["label_redo"] != merged["label_original"])
-        | (merged["event_status_redo"] != merged["event_status_original"])
+        (merged["label_redo"].str.strip() != merged["label_original"].str.strip())
+        | (merged["event_status_redo"].str.strip() != merged["event_status_original"].str.strip())
     ]
     if not differences.empty:
         print("\nDisagreements:")

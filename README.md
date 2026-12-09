@@ -343,6 +343,24 @@ Creates `data/labels/to_label.csv`. The script refuses to run if that file alrea
 - [ ] Benchmark manual vs. assisted news screening time
 - [ ] Publish results and limitations
 
+## Results: Keyword-Rule Baseline
+
+Evaluated on 200 hand-labeled headlines (Unclear excluded), labeled blind using `docs/labeling_guidelines.md` v1.4. The set combines 102 ordinary headlines with 98 enriched headlines from targeted disruption searches, so combined metrics reflect how well a method distinguishes disruption headlines, not real-world flag rates.
+
+| Sample | Headlines | Disruptions | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| All | 200 | 34 | 0.30 | 0.44 | 0.36 |
+| Ordinary | 102 | 2 | — | 0.00 | — |
+| Enriched | 98 | 32 | 0.30 | 0.47 | 0.37 |
+
+**Findings:**
+- **False alarms come from topic words without context.** 22 of 35 false alarms were tariff, sanction, or export-control headlines describing plans, proposals, or commentary rather than decided actions; 8 were bankruptcies unrelated to chip operations.
+- **Misses come from unlisted vocabulary and threat language.** Strikes, fires, explosions, and storms were missed, as were 9 of 16 "Potential" (threatened) disruptions.
+- **When the rules did flag a real disruption, they usually chose the right category** (14 of 15).
+- Adding keywords would not fix this: words like "strike" and "fire" appear in both disruption and non-disruption headlines (e.g., "Cobalt Strike" hacking tools; "fab fire did not disrupt production").
+
+These results set the baseline a trained classifier must beat.
+
 ## Evaluation Plan
 
 Formal results will be reported here only after testing on held-out, hand-labeled data, with the sampling method stated alongside every metric.

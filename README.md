@@ -361,6 +361,25 @@ Evaluated on 200 hand-labeled headlines (Unclear excluded), labeled blind using 
 
 These results set the baseline a trained classifier must beat.
 
+## Results: Classifier vs. Keyword Rules
+
+A TF-IDF + logistic regression classifier (words and two-word phrases, balanced class weights) was evaluated with 5-fold stratified **group** cross-validation: every headline was predicted by a model that never saw it, and headlines about the same event were always kept in the same fold.
+
+| Method | Precision | Recall | F1 |
+|---|---|---|---|
+| Keyword rules | 0.30 | 0.44 | 0.36 |
+| Classifier | 0.53 | 0.26 | 0.35 |
+
+*200 hand-labeled headlines (34 disruptions); combined ordinary and enriched samples.*
+
+**Findings:**
+- **The classifier ties the rules on F1 but makes different mistakes.** It cut false alarms from 35 to 8, correctly ignoring most tariff and sanction headlines about plans, proposals, or commentary, but it found fewer disruptions (9 vs. 15).
+- **It learned useful disruption vocabulary the rules lacked**, such as *earthquake, strike, threatens, faces, chip plant, chip production*.
+- **It also learned a data-collection shortcut.** Company names (*TSMC, ASML, Samsung, SK hynix, Amkor*) pushed predictions toward "not a disruption," because the ordinary sample came from company-name searches and is almost entirely routine news, while most disruption examples came from topic searches. As a result, it missed headlines like "Fire breaks out at TSMC's new chip facility."
+- **34 disruption examples are too few** for the model to generalize across event types (e.g., only a handful of strikes, fires, or storms).
+
+**Next step:** expand the labeled set with company-specific disruption searches (e.g., "TSMC fire," "Micron strike") to add more disruption examples and break the company-name shortcut, then re-evaluate.
+
 ## Evaluation Plan
 
 Formal results will be reported here only after testing on held-out, hand-labeled data, with the sampling method stated alongside every metric.
